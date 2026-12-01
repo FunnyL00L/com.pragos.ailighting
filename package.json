@@ -1,0 +1,1 @@
+{"name":"com.pragos.ailighting","version":"1.0.0","displayName":"PRAGOS AI Lighting","unity":"2022.3","description":"Lighting add-on for AR Foundation templates","dependencies":{"com.unity.xr.arfoundation":"5.2.0","com.unity.sentis":"2.1.0"}}

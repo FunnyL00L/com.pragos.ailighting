@@ -1,0 +1,17 @@
+# PRAGOS AI Lighting 1.0.0
+Target: Unity 2022.3 LTS, AR Foundation 5.2, Sentis 2.1, template AR (URP or Built-in). No new tracking or placement system.
+
+1. Remove older lighting packages in Package Manager. Extract ZIP into a permanent folder.
+2. Window > Package Manager > + > Add package from disk; select package.json. Wait for import and resolve Console errors.
+3. Open existing AR template scene with AR Camera Manager and working Object Spawner. Choose PRAGOS > Setup AI Lighting. The tool binds original model, camera and directional light, creates copies of ObjectSpawner prefabs under Assets/PRAGOS and updates the scene's prefab list. It leaves tracking and placement intact. Save scene (Ctrl+S). It does not configure Android or overwrite project settings.
+4. If dialog reports 0 prefab entries, select the existing placement prefab under Assets and choose PRAGOS > Attach Lighting Target to Selection. For a read-only package prefab, copy to Assets first and assign the copy to the template spawner. For one object, select a single prefab in the template spawner list. The root pivot must be on the floor (shadow ground is root Y). Keep original scene backed up; setup modifies current scene and spawner list.
+5. Build And Run with template Android ARCore configuration. Scan floor, tap to place object. Top-left debug UI: AI, SH, Before, 27 SH. Yellow arrow points TOWARD estimated source. Shadow projects away from source. AI failure is explicitly labeled Physics fallback; it is not a successful AI run. No CPU camera frames means no new inference, including Editor simulation without CPU frames.
+
+## Input and output
+Original lightnet.onnx is copied byte-for-byte. Code uses NHWC [1,224,224,3], 27 floats, default 0..255 per data.html, interleaved basis/RGB. Actual training normalization and ordering not verified; change input255/channelMajor in Inspector as needed. Camera raw sensor orientation varies: adjust sensorRotation (0/90/180/270), flipY and mirrorX until image axes correspond to camera view. Direction transformed to world coordinates and biased upward for floor shadow. The model's direction convention must be calibrated against a known light source. SH Physics uses the original heuristic; not a calibrated light measurement. Only order 0/1 drives light; all 27 are available for debugging. No HDR mode in this release. Timing includes acquisition and synchronous inference/readback; mobile FPS not guaranteed.
+
+## Shadow
+Pipeline-neutral transparent procedural ellipse projected onto a horizontal plane at prefab pivot Y. This is an approximate soft shadow, not mesh-accurate shadow map, not occlusion, and does not follow plane mesh boundaries. No URP renderer feature needed. Existing directional light affects lit materials; unlit objects will not respond. Arrow uses a line shader. Template UI may overlap debug controls; placement input is unchanged. If no shadow or arrow, verify assigned shaders and floor pivot. If ambient changes are not visible in URP, check Environment lighting settings.
+
+## Validation
+Archive and source structure checked, not compiled in Unity and not tested on device. Model tensor contract assumed from original source, not verified by actual inference. Use Unity 2022.3 with AR Foundation 5.x and Sentis 2.1; newer Unity/AR Foundation/Sentis versions are not validated. Avoid concurrent lighting managers. No claim of 100% working installation.

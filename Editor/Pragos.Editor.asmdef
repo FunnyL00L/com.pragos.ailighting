@@ -1,0 +1,1 @@
+{"name":"Pragos.Editor","references":["Pragos.Runtime","Unity.Sentis","Unity.XR.ARFoundation"],"includePlatforms":["Editor"]}
